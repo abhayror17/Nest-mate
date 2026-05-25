@@ -8,12 +8,21 @@ import { ArrowRight, Sparkles } from "lucide-react";
 const ONBOARDED_KEY = "nestmate_onboarded";
 
 export function completeOnboarding(): void {
-  localStorage.setItem(ONBOARDED_KEY, "true");
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(ONBOARDED_KEY, "true");
+  } catch {
+    // localStorage unavailable (private browsing, etc.)
+  }
 }
 
 export function isOnboardingDone(): boolean {
   if (typeof window === "undefined") return true;
-  return localStorage.getItem(ONBOARDED_KEY) === "true";
+  try {
+    return localStorage.getItem(ONBOARDED_KEY) === "true";
+  } catch {
+    return false;
+  }
 }
 
 type OnboardingData = {
