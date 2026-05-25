@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { Providers } from "@/components/providers/Providers";
 import { AuthProvider } from "@/components/providers/AuthProvider";
+import { ChatWrapper } from "@/components/ChatWrapper";
 import "./globals.css";
 
 const sora = Sora({
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Navbar />
             <main>{children}</main>
             <Footer />
+            <ChatWrapper />
           </AuthProvider>
         </Providers>
       </body>

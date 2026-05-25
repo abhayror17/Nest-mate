@@ -5,12 +5,11 @@
 
 import { parseIntent } from "./groq";
 import { complete } from "./claude";
-import { SUMMARIZE_PROMPT } from "./prompts/summarize.prompt";
 
 export interface SearchResult {
-  items: any[];
+  items: unknown[];
   aiExplanation: string;
-  parsedIntent: Record<string, any>;
+  parsedIntent: Record<string, unknown>;
 }
 
 /**
@@ -25,7 +24,7 @@ export interface SearchResult {
  * @deprecated              Will be moved to Next.js API route in Phase 3
  */
 export async function aiSearch(
-  _supabase: any,
+  _supabase: unknown,
   userQuery: string
 ): Promise<SearchResult> {
   // 1. Parse intent via Groq
@@ -43,7 +42,7 @@ export async function aiSearch(
   return {
     items: [],
     aiExplanation,
-    parsedIntent: intent,
+    parsedIntent: intent as unknown as Record<string, unknown>,
   };
 }
 

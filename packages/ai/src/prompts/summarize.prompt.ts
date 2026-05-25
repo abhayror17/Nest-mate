@@ -9,7 +9,7 @@ Use simple English. Mention price if relevant.
 Listing details:
 Title: {TITLE}
 Type: {TYPE}
-Rent: ₹{RENT}/month
+Rent: \u20B9{RENT}/month
 Locality: {LOCALITY}, {CITY}
 Amenities: {AMENITIES}
 Description: {DESCRIPTION}

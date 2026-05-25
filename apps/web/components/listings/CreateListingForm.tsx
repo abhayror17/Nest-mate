@@ -112,6 +112,7 @@ export function CreateListingForm() {
     setSaving(true);
 
     const vals = parsed.data;
+    const cityMatch = majorCities.find((c) => c.name === vals.city);
     const newListing: Listing = {
       id: `listing-${Date.now()}`,
       title: vals.title,
@@ -133,15 +134,24 @@ export function CreateListingForm() {
       floorNumber: vals.floorNumber ?? 0,
       totalFloors: vals.totalFloors ?? 0,
       amenities: vals.amenities,
-      latitude: 12.9716,
-      longitude: 77.5946,
+      latitude: cityMatch?.latitude ?? 12.9716,
+      longitude: cityMatch?.longitude ?? 77.5946,
+      address: vals.address ?? "",
+      pincode: vals.pincode ?? "",
+      isNegotiable: form.isNegotiable,
       isFeatured: false,
       viewsCount: 0,
     };
 
-    const stored = JSON.parse(localStorage.getItem("nestmate_my_listings") ?? "[]");
-    stored.push(newListing);
-    localStorage.setItem("nestmate_my_listings", JSON.stringify(stored));
+    try {
+      const stored = JSON.parse(localStorage.getItem("nestmate_my_listings") ?? "[]");
+      stored.push(newListing);
+      localStorage.setItem("nestmate_my_listings", JSON.stringify(stored));
+    } catch {
+      setErrors(["Unable to save listing. Please try again."]);
+      setSaving(false);
+      return;
+    }
 
     setSaving(false);
     setSuccess(true);

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Home, List, Search, UserRound, LogOut, LayoutDashboard } from "lucide-react";
+import { Heart, Home, List, Plus, Search, UserRound, LogOut, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 
@@ -10,6 +10,7 @@ const navItems = [
   { href: "/", label: "Home" },
   { href: "/listings", label: "Listings" },
   { href: "/search", label: "AI Search" },
+  { href: "/listings/create", label: "List your property" },
   { href: "/dashboard", label: "Dashboard" },
 ];
 
@@ -26,6 +27,7 @@ export function Navbar() {
   const mobileItems = [
     { href: "/", label: "Home", icon: Home },
     { href: "/search", label: "Search", icon: Search },
+    { href: "/listings/create", label: "List", icon: Plus },
     { href: "/listings", label: "Listings", icon: List },
     { href: "/dashboard", label: "Saved", icon: Heart },
     { href: user ? "/dashboard" : "/login", label: "Profile", icon: UserRound },

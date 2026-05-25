@@ -1,15 +1,25 @@
 /**
  * Claude API wrapper for NestMate AI features.
  *
+ * Claude client is lazy-initialized to prevent build-time crashes when
+ * ANTHROPIC_API_KEY is not yet set in the environment.
+ *
  * @module @nestmate/ai
  * @packageDocumentation
  */
 
 import Anthropic from "@anthropic-ai/sdk";
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-});
+let anthropicClient: Anthropic | null = null;
+
+function getAnthropicClient(): Anthropic {
+  if (!anthropicClient) {
+    anthropicClient = new Anthropic({
+      apiKey: process.env.ANTHROPIC_API_KEY,
+    });
+  }
+  return anthropicClient;
+}
 
 /** Supported Claude models */
 export type ClaudeModel = "claude-sonnet-4-20250514";
@@ -29,7 +39,7 @@ export async function* chatStream(
   system: string,
   model: ClaudeModel = "claude-sonnet-4-20250514"
 ): AsyncIterable<string> {
-  const stream = await anthropic.messages.create(
+  const stream = await getAnthropicClient().messages.create(
     {
       model,
       max_tokens: 1024,
@@ -59,7 +69,7 @@ export async function complete(
   userMsg: string,
   model: ClaudeModel = "claude-sonnet-4-20250514"
 ): Promise<string> {
-  const response = await anthropic.messages.create(
+  const response = await getAnthropicClient().messages.create(
     {
       model,
       max_tokens: 1024,
@@ -70,5 +80,3 @@ export async function complete(
   const block = response.content[0];
   return block && "text" in block ? block.text : "";
 }
-
-export { anthropic };

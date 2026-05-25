@@ -109,12 +109,12 @@ export type GeoDetectInput = z.infer<typeof geoDetectSchema>;
 
 export const chatMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
-  content: z.string().min(1, "Message cannot be empty"),
+  content: z.string().min(1, "Message cannot be empty").max(1000, "Message is too long"),
 });
 
 export const chatRequestSchema = z.object({
-  messages: z.array(chatMessageSchema),
-  city: z.string().optional(),
+  messages: z.array(chatMessageSchema).min(1).max(20),
+  city: z.string().max(80).optional(),
   userType: userTypeSchema.optional(),
 });
 

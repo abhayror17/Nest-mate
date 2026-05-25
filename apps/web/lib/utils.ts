@@ -6,5 +6,5 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatRent(amount: number) {
-  return `₹${amount.toLocaleString("en-IN")}`;
+  return `\u20B9${amount.toLocaleString("en-IN")}`;
 }

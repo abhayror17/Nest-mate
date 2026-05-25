@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { ListingDetail } from "@/components/listings/ListingDetail";
 import { sampleListings } from "@/lib/mockData";
 import type { Listing } from "@/lib/types";
+import { ListingDetailPageClient } from "./ListingDetailPageClient";
 
 type Props = {
   params: { id: string };
@@ -19,7 +18,7 @@ export function generateMetadata({ params }: Props): Metadata {
 export default function ListingDetailPage({ params }: Props) {
   const listing = sampleListings.find((l: Listing) => l.id === params.id);
   if (!listing) {
-    notFound();
+    return <ListingDetailPageClient listingId={params.id} />;
   }
 
   const similarListings = sampleListings
@@ -28,7 +27,7 @@ export default function ListingDetailPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <ListingDetail listing={listing} similarListings={similarListings} />
+      <ListingDetailPageClient listing={listing} similarListings={similarListings} />
     </div>
   );
 }

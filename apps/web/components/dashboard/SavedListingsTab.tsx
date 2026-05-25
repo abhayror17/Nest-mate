@@ -1,12 +1,22 @@
 "use client";
 
+import { useState, useEffect, useCallback } from "react";
 import { sampleListings } from "@/lib/mockData";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { Heart } from "lucide-react";
-import { getSavedIds } from "@/lib/saved";
+import { getSavedIds, SAVED_CHANGED_EVENT } from "@/lib/saved";
 
 export function SavedListingsTab() {
-  const savedIds = getSavedIds();
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+
+  const refresh = useCallback(() => setSavedIds(getSavedIds()), []);
+
+  useEffect(() => {
+    refresh();
+    window.addEventListener(SAVED_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(SAVED_CHANGED_EVENT, refresh);
+  }, [refresh]);
+
   const saved = sampleListings.filter((l) => savedIds.includes(l.id));
 
   if (saved.length === 0) {

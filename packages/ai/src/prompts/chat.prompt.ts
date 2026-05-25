@@ -15,7 +15,7 @@ Current context:
 
 Rules:
 - Always be friendly and concise
-- Prices in Indian Rupees (₹)
+- Prices in Indian Rupees (\u20B9)
 - When suggesting listings, say "Let me show you some options" and call the search function
 - Never make up listing details -- only use real data
 - If unsure, say so and suggest browsing listings

@@ -2,13 +2,20 @@
 
 import { MessageSquareText } from "lucide-react";
 
-const SAMPLE_REQUESTS = [
+type ContactRequest = {
+  id: string;
+  listingTitle: string;
+  status: "pending" | "responded";
+  date: string;
+};
+
+const SAMPLE_REQUESTS: ContactRequest[] = [
   { id: "req-1", listingTitle: "Koramangala Comfort PG", status: "pending", date: "2026-05-24" },
   { id: "req-2", listingTitle: "Hinjewadi Tech Stay", status: "responded", date: "2026-05-22" },
 ];
 
-export function ContactRequestsTab() {
-  if (SAMPLE_REQUESTS.length === 0) {
+export function ContactRequestsTab({ requests = SAMPLE_REQUESTS }: { requests?: ContactRequest[] }) {
+  if (requests.length === 0) {
     return (
       <div className="rounded-[20px] border border-dashed border-line bg-white p-8 text-center">
         <MessageSquareText className="mx-auto h-10 w-10 text-primary/40" aria-hidden="true" />
@@ -20,7 +27,7 @@ export function ContactRequestsTab() {
 
   return (
     <div className="space-y-3">
-      {SAMPLE_REQUESTS.map((req) => (
+      {requests.map((req) => (
         <div key={req.id} className="flex items-center justify-between rounded-2xl border border-line bg-white px-5 py-4">
           <div>
             <p className="font-bold text-secondary">{req.listingTitle}</p>

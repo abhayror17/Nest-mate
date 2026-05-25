@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { SavedListingsTab } from "./SavedListingsTab";
 import { ContactRequestsTab } from "./ContactRequestsTab";
 import { Heart, MessageSquareText, Building2 } from "lucide-react";
-import { sampleListings } from "@/lib/mockData";
+import { getMyListings } from "@/lib/listings";
 import { ListingCard } from "@/components/listings/ListingCard";
 
 const TABS = [
@@ -18,7 +18,7 @@ export function DashboardTabs() {
   const { user } = useAuth();
   const [active, setActive] = useState<string>("saved");
 
-  const myListings = sampleListings.slice(0, 2);
+  const myListings = getMyListings();
 
   return (
     <div>

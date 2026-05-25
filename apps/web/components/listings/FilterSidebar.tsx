@@ -321,7 +321,7 @@ export function FilterSidebar({
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden w-[260px] shrink-0 flex-col overflow-hidden rounded-[20px] border border-line bg-white shadow-sm lg:flex">
+      <aside className="hidden w-[260px] shrink-0 flex-col overflow-hidden rounded-[20px] border border-line bg-white shadow-sm lg:sticky lg:top-24 lg:self-start lg:flex">
         {sidebarContent}
       </aside>
 

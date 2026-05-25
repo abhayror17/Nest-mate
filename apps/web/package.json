@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@nestmate/ai": "file:../../packages/ai",
     "@nestmate/validators": "file:../../packages/validators",
     "@tanstack/react-query": "^5.62.8",
     "@types/leaflet": "^1.9.21",
