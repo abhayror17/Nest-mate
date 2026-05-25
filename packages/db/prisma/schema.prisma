@@ -1,0 +1,192 @@
+// NestMate database schema for Prisma ORM.
+// Role: relational CRUD only.
+// PostGIS & Pgvector queries use raw SQL / Supabase RPC.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Auth / Profiles
+model Profile {
+  id               String     @id @db.Uuid
+  fullName         String
+  phone            String?
+  email            String
+  avatarUrl        String?
+  userType         UserType   @default(TENANT)
+  preferredCity    String?
+  occupation       Occupation?
+  collegeOrCompany String?
+  gender           Gender?
+  isVerified       Boolean    @default(false)
+  createdAt        DateTime   @default(now()) @db.Timestamptz
+  updatedAt        DateTime   @default(now()) @db.Timestamptz
+
+  listings        Listing[]
+  savedListings   SavedListing[]
+  contactRequests ContactRequest[]
+  reviews         Review[]
+
+  @@map("profiles")
+}
+
+enum UserType {
+  TENANT
+  LANDLORD
+}
+
+enum Occupation {
+  STUDENT
+  WORKING_PROFESSIONAL
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+// Cities
+model City {
+  id           Int      @id @default(autoincrement())
+  name         String
+  slug         String   @unique
+  state        String
+  latitude     Float
+  longitude    Float
+  isActive     Boolean  @default(true)
+  listingCount Int      @default(0)
+
+  listings Listing[]
+
+  @@map("cities")
+}
+
+// Listings
+model Listing {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId          String            @db.Uuid
+  cityId           Int?
+  title            String
+  description      String?
+  aiSummary        String?
+  listingType      ListingType
+  genderPreference GenderPreference    @default(ANY)
+  address          String
+  locality         String
+  cityName         String              @map("city")
+  state            String
+  pincode          String?
+  rentMonthly      Int
+  securityDeposit  Int?
+  isNegotiable     Boolean             @default(false)
+  totalCapacity    Int?
+  availableRooms   Int                 @default(1)
+  roomType         RoomType?
+  furnishing       FurnishingType?
+  floorNumber      Int?
+  totalFloors      Int?
+  amenities        String[]            @default([])
+  images           String[]            @default([])
+  thumbnailUrl     String?
+  isActive         Boolean             @default(true)
+  isVerified       Boolean             @default(false)
+  isFeatured       Boolean             @default(false)
+  viewsCount       Int                 @default(0)
+  createdAt        DateTime            @default(now()) @db.Timestamptz
+  updatedAt        DateTime            @default(now()) @db.Timestamptz
+
+  owner          Profile          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  city           City?            @relation(fields: [cityId], references: [id])
+  savedListings  SavedListing[]
+  contactRequest ContactRequest[]
+  reviews        Review[]
+
+  @@map("listings")
+}
+
+enum ListingType {
+  PG
+  FLAT
+  HOSTEL
+  ROOM
+}
+
+enum GenderPreference {
+  MALE
+  FEMALE
+  ANY
+}
+
+enum RoomType {
+  SINGLE
+  DOUBLE
+  TRIPLE
+  DORMITORY
+}
+
+enum FurnishingType {
+  FULLY_FURNISHED
+  SEMI_FURNISHED
+  UNFURNISHED
+}
+
+// Saved Listings
+model SavedListing {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @db.Uuid
+  listingId String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  user    Profile @relation(fields: [userId],   references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@index([listingId])
+  @@map("saved_listings")
+}
+
+// Contact Requests
+model ContactRequest {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String        @db.Uuid
+  listingId String        @db.Uuid
+  message   String?
+  status    ContactStatus @default(PENDING)
+  createdAt DateTime      @default(now()) @db.Timestamptz
+
+  tenant  Profile @relation(fields: [tenantId],  references: [id])
+  listing Listing @relation(fields: [listingId], references: [id])
+
+  @@index([tenantId])
+  @@index([listingId])
+  @@map("contact_requests")
+}
+
+enum ContactStatus {
+  PENDING
+  RESPONDED
+  CLOSED
+}
+
+// Reviews
+model Review {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId  String   @db.Uuid
+  reviewerId String   @db.Uuid
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now()) @db.Timestamptz
+
+  listing  Listing @relation(fields: [listingId],  references: [id], onDelete: Cascade)
+  reviewer Profile @relation(fields: [reviewerId], references: [id])
+
+  @@unique([listingId, reviewerId])
+  @@index([listingId])
+  @@map("reviews")
+}

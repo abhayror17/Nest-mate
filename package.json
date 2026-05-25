@@ -1,0 +1,33 @@
+{
+  "name": "nestmate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Geo-aware rental discovery platform for college students and IT professionals",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "clean": "turbo run clean && npx rimraf node_modules .turbo"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@turbo/gen": "^2.3.3",
+    "@typescript-eslint/eslint-plugin": "^8.59.4",
+    "@typescript-eslint/parser": "^8.59.4",
+    "eslint": "^10.4.0",
+    "turbo": "^2.3.3",
+    "typescript": "^5.5.4",
+    "typescript-eslint": "^8.59.4"
+  },
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=10.0.0"
+  }
+}
