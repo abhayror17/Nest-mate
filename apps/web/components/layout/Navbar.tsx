@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Home, List, Search, UserRound } from "lucide-react";
+import { Heart, Home, List, Search, UserRound, LogOut, LayoutDashboard } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useState } from "react";
 
 const navItems = [
   { href: "/", label: "Home" },
@@ -11,21 +13,23 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard" },
 ];
 
-const mobileItems = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/search", label: "Search", icon: Search },
-  { href: "/listings", label: "Listings", icon: List },
-  { href: "/dashboard", label: "Saved", icon: Heart },
-  { href: "/login", label: "Profile", icon: UserRound },
-];
-
 export function Navbar() {
   const pathname = usePathname();
+  const { user, logout } = useAuth();
+  const [showMenu, setShowMenu] = useState(false);
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
     return pathname.startsWith(href);
   };
+
+  const mobileItems = [
+    { href: "/", label: "Home", icon: Home },
+    { href: "/search", label: "Search", icon: Search },
+    { href: "/listings", label: "Listings", icon: List },
+    { href: "/dashboard", label: "Saved", icon: Heart },
+    { href: user ? "/dashboard" : "/login", label: "Profile", icon: UserRound },
+  ];
 
   return (
     <>
@@ -45,18 +49,61 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`text-sm font-bold transition hover:text-secondary ${isActive(item.href) ? "text-secondary" : "text-secondary/70"}`}
+                className={`text-sm font-bold transition hover:text-secondary ${
+                  isActive(item.href) ? "text-secondary" : "text-secondary/70"
+                }`}
               >
                 {item.label}
               </Link>
             ))}
           </div>
-          <Link
-            href="/login"
-            className="hidden min-h-11 items-center rounded-full bg-secondary px-5 text-sm font-bold text-white shadow-soft transition hover:bg-accent md:inline-flex"
-          >
-            Sign in
-          </Link>
+          <div className="hidden md:block">
+            {user ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowMenu(!showMenu)}
+                  className="flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-bold text-secondary transition hover:bg-line"
+                >
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
+                    {user.fullName.charAt(0).toUpperCase()}
+                  </span>
+                  {user.fullName.split(" ")[0]}
+                </button>
+                {showMenu && (
+                  <>
+                    <div className="fixed inset-0 z-10" onClick={() => setShowMenu(false)} />
+                    <div className="absolute right-0 z-20 mt-2 w-48 rounded-2xl border border-line bg-white py-2 shadow-soft">
+                      <Link
+                        href="/dashboard"
+                        className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-secondary/80 hover:bg-surface"
+                        onClick={() => setShowMenu(false)}
+                      >
+                        <LayoutDashboard className="h-4 w-4" />
+                        Dashboard
+                      </Link>
+                      <hr className="mx-3 my-1 border-line" />
+                      <button
+                        type="button"
+                        onClick={() => { logout(); setShowMenu(false); }}
+                        className="flex w-full items-center gap-2 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-surface"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        Sign out
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex min-h-11 items-center rounded-full bg-secondary px-5 text-sm font-bold text-white shadow-soft transition hover:bg-accent"
+              >
+                Sign in
+              </Link>
+            )}
+          </div>
         </nav>
       </header>
       <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white md:hidden" aria-label="Mobile">
@@ -65,7 +112,9 @@ export function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-bold transition ${isActive(item.href) ? "text-primary" : "text-secondary/70"}`}
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-bold transition ${
+                isActive(item.href) ? "text-primary" : "text-secondary/70"
+              }`}
             >
               <item.icon className="h-5 w-5" aria-hidden="true" />
               {item.label}
