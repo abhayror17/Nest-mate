@@ -34,10 +34,24 @@ export type Listing = {
   longitude: number;
   isFeatured: boolean;
   viewsCount: number;
+  address?: string;
+  pincode?: string;
+  isNegotiable?: boolean;
 };
 
 export type Testimonial = {
   name: string;
   context: string;
   quote: string;
+};
+
+export type ListingFilters = {
+  listingTypes: Listing["listingType"][];
+  genderPreferences: Listing["genderPreference"][];
+  city: string | null;
+  minRent: number | null;
+  maxRent: number | null;
+  roomTypes: Listing["roomType"][];
+  furnishing: Listing["furnishing"][] | null;
+  amenities: string[];
 };
