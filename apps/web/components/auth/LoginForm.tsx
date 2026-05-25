@@ -20,6 +20,10 @@ export function LoginForm({ onToggle }: { onToggle: () => void }) {
       setError("Email and password are required");
       return;
     }
+    if (!email.includes("@")) {
+      setError("Please enter a valid email address");
+      return;
+    }
     setError(null);
     setLoading(true);
     try {

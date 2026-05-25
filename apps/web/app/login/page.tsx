@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
+
+  useEffect(() => {
+    document.title = isRegister ? "Create account | NestMate" : "Sign in | NestMate";
+  }, [isRegister]);
 
   return (
     <div className="mx-auto max-w-lg px-4 py-10 sm:px-6 lg:px-8">
