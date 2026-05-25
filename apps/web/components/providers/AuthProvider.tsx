@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const loginFn = useCallback(async (email: string, password: string): Promise<AuthUser> => {
-    const u = login(email, password);
+    const u = await login(email, password);
     setUser(u);
     return u;
   }, []);
@@ -49,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       fullName: string,
       userType: "tenant" | "landlord",
     ): Promise<AuthUser> => {
-      const u = register(email, password, fullName, userType);
+      const u = await register(email, password, fullName, userType);
       setUser(u);
       return u;
     },

@@ -40,12 +40,38 @@ export function clearSession(): void {
   localStorage.removeItem(SESSION_KEY);
 }
 
+function generateId(): string {
+  try {
+    return `user_${crypto.randomUUID().slice(0, 8)}`;
+  } catch {
+    return `user_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+async function hashPassword(password: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function verifyPassword(password: string, hash: string): Promise<boolean> {
+  const hashed = await hashPassword(password);
+  return hashed === hash;
+}
+
+type StoredUser = {
+  id: string;
+  email: string;
+  password: string;
+  fullName: string;
+  userType: "tenant" | "landlord";
+};
+
 const USERS_KEY = "nestmate_users";
 
-export function getStoredUsers(): Record<
-  string,
-  { email: string; password: string; fullName: string; userType: "tenant" | "landlord" }
-> {
+export function getStoredUsers(): Record<string, StoredUser> {
   try {
     return JSON.parse(localStorage.getItem(USERS_KEY) ?? "{}");
   } catch {
@@ -53,42 +79,37 @@ export function getStoredUsers(): Record<
   }
 }
 
-function saveUsers(
-  users: Record<string, { email: string; password: string; fullName: string; userType: "tenant" | "landlord" }>,
-): void {
+function saveUsers(users: Record<string, StoredUser>): void {
   localStorage.setItem(USERS_KEY, JSON.stringify(users));
 }
 
-export function registerUser(
+export async function registerUser(
   email: string,
   password: string,
   fullName: string,
   userType: "tenant" | "landlord",
-): AuthUser {
+): Promise<AuthUser> {
   const users = getStoredUsers();
   if (users[email]) {
     throw new Error("An account with this email already exists");
   }
-  users[email] = { email, password, fullName, userType };
+  const id = generateId();
+  const hashedPassword = await hashPassword(password);
+  users[email] = { id, email, password: hashedPassword, fullName, userType };
   saveUsers(users);
-  const user: AuthUser = {
-    id: `user_${crypto.randomUUID().slice(0, 8)}`,
-    email,
-    fullName,
-    userType,
-  };
+  const user: AuthUser = { id, email, fullName, userType };
   setSession(user);
   return user;
 }
 
-export function loginUser(email: string, password: string): AuthUser {
+export async function loginUser(email: string, password: string): Promise<AuthUser> {
   const users = getStoredUsers();
   const stored = users[email];
-  if (!stored || stored.password !== password) {
+  if (!stored || !(await verifyPassword(password, stored.password))) {
     throw new Error("Invalid email or password");
   }
   const user: AuthUser = {
-    id: `user_${crypto.randomUUID().slice(0, 8)}`,
+    id: stored.id,
     email,
     fullName: stored.fullName,
     userType: stored.userType,
