@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import { isOnboardingDone } from "@/components/auth/OnboardingForm";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 
 export function LoginForm({ onToggle }: { onToggle: () => void }) {
@@ -28,7 +29,7 @@ export function LoginForm({ onToggle }: { onToggle: () => void }) {
     setLoading(true);
     try {
       await login(email.trim(), password);
-      router.push("/");
+      router.push(isOnboardingDone() ? "/" : "/onboarding");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {

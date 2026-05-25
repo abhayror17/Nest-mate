@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import { isOnboardingDone } from "@/components/auth/OnboardingForm";
 import { Eye, EyeOff, UserPlus } from "lucide-react";
 import { registerSchema } from "@nestmate/validators";
 
@@ -29,7 +30,7 @@ export function RegisterForm({ onToggle }: { onToggle: () => void }) {
     setLoading(true);
     try {
       await register(email, password, fullName, userType);
-      router.push("/");
+      router.push(isOnboardingDone() ? "/" : "/onboarding");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
