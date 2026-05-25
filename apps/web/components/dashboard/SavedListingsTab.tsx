@@ -3,7 +3,7 @@
 import { sampleListings } from "@/lib/mockData";
 import { ListingCard } from "@/components/listings/ListingCard";
 import { Heart } from "lucide-react";
-import { getSavedIds, toggleSaved } from "@/lib/saved";
+import { getSavedIds } from "@/lib/saved";
 
 export function SavedListingsTab() {
   const savedIds = getSavedIds();
